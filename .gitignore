@@ -7,6 +7,8 @@ env/
 
 # 环境变量（含密码，不提交）
 .env
+.env.*
+!.env.example
 
 # Python 缓存
 __pycache__/
@@ -17,6 +19,8 @@ __pycache__/
 
 # 本地数据库
 *.db
+*.sqlite
+*.sqlite3
 chroma_db/
 
 # 编辑器
@@ -31,6 +35,23 @@ logs/
 # Local runtime data
 .data/
 tmp/
+
+# Docker / Neo4j
+neo4j/data/
+neo4j/logs/
+neo4j/import/
+
+# Models / cache
+models/
+cache/
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
 
 # Keep the demo restore artifact as a single zip instead of the expanded backup tree
 backups/demo_data/
