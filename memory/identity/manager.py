@@ -1285,10 +1285,10 @@ class PersonaManager:
 
     async def bootstrap_genesis_identities(self, user_id: str):
         now = datetime.now().isoformat()
-        genesis_user_name = "主人"
-        genesis_asst_name = "Andrew"
-        genesis_asst_role = "私人管家"
-        genesis_asst_persona = "精致且保持警觉的私人管家"
+        genesis_user_name = identity_config.default_user_name or "user"
+        genesis_asst_name = identity_config.default_asst_name or "assistant"
+        genesis_asst_role = identity_config.assistant_role or ""
+        genesis_asst_persona = identity_config.default_asst_persona or ""
         async with self._driver.session(database=self.database) as session:
             await session.run(
                 """
@@ -1314,12 +1314,12 @@ class PersonaManager:
                 ON CREATE SET
                     a.primary_name = $aname,
                     a.name = $aname,
-                    a.aliases = [$aname],
+                    a.aliases = CASE WHEN $aname = '' THEN [] ELSE [$aname] END,
                     a.persona = $asum,
                     a.personality_summary = $asum,
                     a.role = $arole,
                     a.current_role = $arole,
-                    a.relationship_to_user = 'assistant_to_user',
+                    a.relationship_to_user = '',
                     a.age = '',
                     a.gender = '',
                     a.current_state = 'Active',
