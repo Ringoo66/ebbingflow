@@ -2109,7 +2109,7 @@ async def wipe_memory(req: WipeRequest, request: Request):
     if not _is_maintenance_authorized(request):
         raise HTTPException(status_code=401, detail="Unauthorized maintenance request")
     global engine, session, global_db_driver
-    uid = _require_user_access(req.user_id, req.user_token, request=request)
+    uid = _sanitize_user_id(req.user_id or identity_config.user_id)
     wipe_cognitive = "cognitive" in req.items
     wipe_knowledge = "knowledge" in req.items
     
