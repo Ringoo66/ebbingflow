@@ -373,6 +373,16 @@ def extract_assistant_role_rewrite(text: str) -> dict:
     if not raw:
         return {}
 
+    explicit_identity_change = re.search(
+        r"(your name is|call yourself|be my|act as|"
+        r"以后(?:你是我的|你叫|称呼你为)|"
+        r"你的名字是|请作为|请你当|从现在开始(?:你是|称为))",
+        raw,
+        re.IGNORECASE,
+    )
+
+    if not explicit_identity_change:
+        return {}
     updates: dict = {}
 
     name_match = re.search(r"(?:your name is|call yourself)\s+([A-Za-z][A-Za-z0-9_-]{1,20})", raw, re.IGNORECASE)
@@ -389,9 +399,7 @@ def extract_assistant_role_rewrite(text: str) -> dict:
 
     detected_role = _infer_assistant_role(raw)
     if detected_role:
-        updates["role"] = detected_role
-        updates.setdefault("persona", detected_role)
-        updates.setdefault("relationship_to_user", "assistant_to_user")
+        updates["role"]
 
     # 中文角色改写：如“以后你是我的私人助理 / 你当我的管家”
     zh_role_match = re.search(

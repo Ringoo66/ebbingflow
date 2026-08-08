@@ -5,22 +5,25 @@ services:
     image: ebbingflow:latest
     container_name: ebbingflow-app
     restart: unless-stopped
+
+
     ports:
-    - "8000:8000"
+      - "8000:8000"
 
     env_file:
       - .env
 
     environment:
-
       SQLITE_DB_PATH: "/app/.data/ef_history.db"
 
     volumes:
       - ebbingflow_data:/app/.data
       - ebbingflow_model_cache:/cache
+
     depends_on:
       neo4j:
         condition: service_healthy
+
     extra_hosts:
       - "host.docker.internal:host-gateway"
 

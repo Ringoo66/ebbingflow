@@ -120,6 +120,8 @@ class EventExtractor:
             "2) Observations must only use categories: long_term_persona or short_term_efstb.\n"
             "3) Extract structured envelopes for quantifiable events (spending, health metrics).\n"
             "4) Keep JSON strictly valid and schema-compliant.\n\n"
+            "5) Do not extract permanent relationship facts from jokes, nicknames, emotional expressions, role-play, or single conversational statements.\n"
+            "Relationship changes require explicit confirmation or repeated evidence.\n"
             f"Known entities: {entities}\n"
             f"Input text: {text}"
         )
@@ -170,9 +172,32 @@ class EventExtractor:
                     candidate_events.append(event)
 
             relations: List[EntityRelation] = []
+
+            relationship_types = {
+                "has_best_friend",
+                "friend_of",
+                "enemy_of",
+                "partner_of",
+                "lover_of",
+                "family_of",
+            }
+
             for rel in result.relations:
                 rel.source_entity = actor.speaker_name
                 rel.source_msg_id = source_msg_id
+
+                rel_type = str(rel.relation_type).lower().strip()
+
+                if rel_type in relationship_types:
+                    if not getattr(rel, "confirmed", False):
+                        logging.info(
+                            "[RELATION_PENDING] unconfirmed relationship ignored: %s -[%s]-> %s",
+                            rel.from_entity,
+                            rel.relation_type,
+                            rel.to_entity,
+                        )
+                        continue
+
                 if (rel.confidence or 0.0) >= self.confidence_threshold:
                     relations.append(rel)
 

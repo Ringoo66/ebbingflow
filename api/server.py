@@ -1866,6 +1866,12 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data_raw = await websocket.receive_text()
+            logger.info(
+                "[WS_INCOMING] client=%s msg=%s",
+                websocket.client,
+                data_raw[:100]
+            )
+
             msg = json.loads(data_raw)
             
             if msg.get("type") == "request_sync":
