@@ -684,7 +684,7 @@ class ChatEngine:
         messages = [{"role": "system", "content": prompt}]
         for d in session.get_recent_history():
             messages.append({"role": d.get("role", "user"), "content": d.get("content", "")})
-        messages.append({"role": "user", "content": user_input_refined})
+        
 
         async for chunk in self.bridge.chat_stream(messages):
             full_ai_response += chunk
